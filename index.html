@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permainan Matematika</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 20px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            color: #34495e;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn.active {
+            transform: translateY(0);
+            box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn.random.active {
+            background-color: #8e44ad;
+            transform: translateY(0);
+            box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn.operator {
+            color: white;
+            padding: 15px 25px;
+            font-size: 1.5em;
+        }
+
+        .btn.operator.plus { background-color: #2ecc71; }
+        .btn.operator.minus { background-color: #3498db; }
+        .btn.operator.multiply { background-color: #e67e22; }
+        .btn.operator.divide { background-color: #e74c3c; }
+        .btn.operator.all {
+            background: linear-gradient(135deg, #2ecc71, #3498db, #e67e22, #e74c3c);
+            color: white;
+        }
+
+        .btn.difficulty {
+            background-color: #3498db;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+        }
+        
+        .btn.time {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .btn.random {
+            background-color: #9b59b6;
+            color: white;
+        }
+        
+        .btn.submit {
+            background-color: #2980b9;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .problem-area {
+            margin: 30px 0;
+        }
+
+        #timer {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        #problem {
+            font-size: 3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 10px 0;
+            min-height: 1.5em;
+        }
+
+        #answer {
+            width: 80%;
+            padding: 10px;
+            font-size: 1.5em;
+            text-align: center;
+            border: 2px solid #bdc3c7;
+            border-radius: 10px;
+            margin-top: 10px;
+            transition: border-color 0.2s;
+        }
+
+        #answer:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        #message-box {
+            margin-top: 10px;
+            font-size: 1.2em;
+            color: #e74c3c;
+            min-height: 1.5em;
+        }
+        
+        #score-board {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .counters {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 300px;
+            margin: 10px auto;
+        }
+        
+        .counter-item {
+            font-size: 1.2em;
+        }
+        
+        #wrong-count {
+            color: #e74c3c;
+        }
+
+        .dotted-line {
+            border-bottom: 2px dotted #ccc;
+            width: 50%;
+            margin: 20px auto;
+        }
+
+        .hidden {
+            display: none;
+        }
+        
+        .leaderboard {
+            margin-top: 20px;
+        }
+        
+        #leaderboard-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        #leaderboard-list li {
+            background-color: #ecf0f1;
+            margin-bottom: 8px;
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        #leaderboard-list li span {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+        
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close-btn:hover,
+        .close-btn:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        #name-input {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        
+        #save-score-btn {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>PERMAINAN MATEMATIKA</h1>
+        <h2>OPERASI HITUNG</h2>
+
+        <!-- Area untuk memilih operasi -->
+        <div class="controls operator-controls">
+            <button class="btn operator plus" data-op="+">+</button>
+            <button class="btn operator minus" data-op="-">-</button>
+            <button class="btn operator multiply" data-op="x">x</button>
+            <button class="btn operator divide" data-op=":">:</button>
+            <button class="btn operator all" data-op="all">+, -, x, :</button>
+        </div>
+
+        <p>PILIH TINGKAT KESULITAN DENGAN MENEKAN ANGKA DI BAWAH ATAU ACAK.</p>
+        <p>ANGKA TERSEBUT MENENTUKAN JUMLAH DIGIT ATAU ANGKA YANG DIACAK DARI SUATU BILANGAN.</p>
+        
+        <!-- Area untuk memilih tingkat kesulitan -->
+        <div class="controls difficulty-controls">
+            <button class="btn difficulty" data-difficulty="1">1</button>
+            <button class="btn difficulty" data-difficulty="2">2</button>
+            <button class="btn difficulty" data-difficulty="3">3</button>
+            <button class="btn difficulty" data-difficulty="4">4</button>
+            <button class="btn difficulty" data-difficulty="5">5</button>
+            <button class="btn difficulty" data-difficulty="6">6</button>
+            <button class="btn difficulty" data-difficulty="7">7</button>
+            <button class="btn difficulty" data-difficulty="8">8</button>
+            <button class="btn difficulty" data-difficulty="9">9</button>
+        </div>
+        <button class="btn random" id="random-btn">ACAK</button>
+
+        <p>PILIH WAKTU UNTUK MENJAWAB SETIAP TANTANGAN.</p>
+        
+        <!-- Area untuk memilih waktu -->
+        <div class="controls time-controls">
+            <button class="btn time" data-time="30">30 Detik</button>
+            <button class="btn time" data-time="60">1 Menit</button>
+            <button class="btn time" data-time="120">2 Menit</button>
+            <button class="btn time" data-time="180">3 Menit</button>
+            <button class="btn time" data-time="240">4 Menit</button>
+            <button class="btn time" data-time="300">5 Menit</button>
+        </div>
+        
+        <div class="problem-area hidden">
+            <div id="timer">Waktu: <span id="time-display">0</span>s</div>
+            <div id="problem"></div>
+            <div class="dotted-line"></div>
+            <input type="number" id="answer" placeholder="Jawab di sini">
+            <button class="btn submit" id="submit-btn">Kirim Jawaban</button>
+            <div id="message-box"></div>
+            
+            <div class="counters">
+                <div class="counter-item">Skor: <span id="score">0</span></div>
+                <div class="counter-item">Salah: <span id="wrong-count">0</span></div>
+            </div>
+        </div>
+
+        <div class="leaderboard hidden">
+            <h3>Papan Peringkat</h3>
+            <ul id="leaderboard-list"></ul>
+        </div>
+    </div>
+
+    <!-- Modal untuk memasukkan nama pemain -->
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <p>Permainan Selesai!</p>
+            <p>Skor Anda: <span id="final-score">0</span></p>
+            <p>Jawaban salah: <span id="final-wrong">0</span></p>
+            <p>Masukkan nama Anda untuk Papan Peringkat:</p>
+            <input type="text" id="name-input" placeholder="Nama Anda">
+            <button id="save-score-btn">Simpan Skor</button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for game state
+        let currentOperator = null;
+        let currentDifficulty = null;
+        let currentTime = null;
+        let score = 0;
+        let wrongAnswers = 0;
+        let isRandomDifficulty = false;
+        let timerId = null;
+        let countdown = 0;
+        
+        // DOM elements
+        const operatorBtns = document.querySelectorAll('.operator-controls .btn');
+        const difficultyBtns = document.querySelectorAll('.difficulty-controls .btn');
+        const timeBtns = document.querySelectorAll('.time-controls .btn');
+        const randomBtn = document.getElementById('random-btn');
+        const problemArea = document.querySelector('.problem-area');
+        const problemEl = document.getElementById('problem');
+        const answerEl = document.getElementById('answer');
+        const submitBtn = document.getElementById('submit-btn');
+        const messageEl = document.getElementById('message-box');
+        const scoreEl = document.getElementById('score');
+        const wrongCountEl = document.getElementById('wrong-count');
+        const timeDisplayEl = document.getElementById('time-display');
+        const leaderboardEl = document.querySelector('.leaderboard');
+        const leaderboardListEl = document.getElementById('leaderboard-list');
+
+        // Modal elements
+        const modal = document.getElementById('myModal');
+        const closeBtn = document.querySelector('.close-btn');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalWrongEl = document.getElementById('final-wrong');
+        const nameInputEl = document.getElementById('name-input');
+        const saveScoreBtn = document.getElementById('save-score-btn');
+        
+        let leaderboard = JSON.parse(localStorage.getItem('mathLeaderboard')) || [];
+
+        // Event listeners for operator buttons
+        operatorBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                operatorBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentOperator = btn.dataset.op;
+                checkReadyToStart();
+            });
+        });
+
+        // Event listeners for difficulty buttons
+        difficultyBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                difficultyBtns.forEach(b => b.classList.remove('active'));
+                randomBtn.classList.remove('active');
+                btn.classList.add('active');
+                isRandomDifficulty = false;
+                currentDifficulty = parseInt(btn.dataset.difficulty);
+                checkReadyToStart();
+            });
+        });
+
+        // Event listener for random difficulty button (toggles random mode)
+        randomBtn.addEventListener('click', () => {
+            isRandomDifficulty = !isRandomDifficulty;
+            randomBtn.classList.toggle('active', isRandomDifficulty);
+            if (isRandomDifficulty) {
+                difficultyBtns.forEach(b => b.classList.remove('active'));
+                currentDifficulty = null; // difficulty will be randomized per problem
+            }
+            checkReadyToStart();
+        });
+
+        // Event listeners for time buttons
+        timeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                timeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentTime = parseInt(btn.dataset.time);
+                checkReadyToStart();
+            });
+        });
+
+        // Function to check if all options are selected
+        function checkReadyToStart() {
+            if (currentOperator && currentTime && (currentDifficulty || isRandomDifficulty)) {
+                problemArea.classList.remove('hidden');
+                score = 0;
+                wrongAnswers = 0;
+                scoreEl.textContent = score;
+                wrongCountEl.textContent = wrongAnswers;
+                generateProblem();
+                startTimer();
+                leaderboardEl.classList.add('hidden');
+            }
+        }
+        
+        // Function to start the timer
+        function startTimer() {
+            clearInterval(timerId);
+            countdown = currentTime;
+            timeDisplayEl.textContent = countdown;
+            timerId = setInterval(() => {
+                countdown--;
+                timeDisplayEl.textContent = countdown;
+                if (countdown <= 0) {
+                    clearInterval(timerId);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // Function to generate a new math problem
+        function generateProblem() {
+            answerEl.value = '';
+            messageEl.textContent = '';
+            answerEl.focus();
+
+            // Set difficulty based on mode
+            const difficulty = isRandomDifficulty ? Math.floor(Math.random() * 9) + 1 : currentDifficulty;
+            
+            // Generate numbers based on difficulty
+            const max = Math.pow(10, difficulty);
+            let num1 = Math.floor(Math.random() * max);
+            let num2 = Math.floor(Math.random() * max);
+            let operator = currentOperator;
+
+            if (operator === 'all') {
+                const operators = ['+', '-', 'x', ':'];
+                operator = operators[Math.floor(Math.random() * operators.length)];
+            }
+            
+            // Handle division problems to ensure integer result
+            if (operator === ':') {
+                // Ensure num1 is a multiple of num2 and num2 is not zero
+                num2 = Math.floor(Math.random() * (max/2)) + 1;
+                num1 = num2 * (Math.floor(Math.random() * (max/num2)) + 1);
+            }
+            
+            // Handle subtraction to prevent negative results
+            if (operator === '-' && num2 > num1) {
+                [num1, num2] = [num2, num1]; // Swap numbers
+            }
+
+            let result;
+            let displayOperator;
+
+            switch(operator) {
+                case '+':
+                    result = num1 + num2;
+                    displayOperator = '+';
+                    break;
+                case '-':
+                    result = num1 - num2;
+                    displayOperator = '-';
+                    break;
+                case 'x':
+                    result = num1 * num2;
+                    displayOperator = 'x';
+                    break;
+                case ':':
+                    result = num1 / num2;
+                    displayOperator = ':';
+                    break;
+            }
+
+            // Store the correct answer and display the problem
+            problemEl.dataset.result = result;
+            problemEl.dataset.difficulty = difficulty;
+            problemEl.innerHTML = `${num1.toLocaleString()} ${displayOperator} ${num2.toLocaleString()}`;
+        }
+        
+        // Function to check the user's answer
+        function checkAnswer() {
+            const userAnswer = parseInt(answerEl.value);
+            const correctAnswer = parseInt(problemEl.dataset.result);
+            let currentProblemDifficulty = parseInt(problemEl.dataset.difficulty);
+
+            if (userAnswer === correctAnswer) {
+                messageEl.textContent = 'Jawaban Benar!';
+                messageEl.style.color = '#27ae60';
+                score++;
+                scoreEl.textContent = score;
+
+                // Increase difficulty if not in random mode, up to a maximum of 9
+                if (!isRandomDifficulty) {
+                    currentDifficulty = Math.min(9, currentProblemDifficulty + 1);
+                }
+                
+                setTimeout(generateProblem, 500); // Generate new problem after a short delay
+            } else {
+                messageEl.textContent = 'Jawaban Salah, Coba Lagi.';
+                messageEl.style.color = '#e74c3c';
+                wrongAnswers++;
+                wrongCountEl.textContent = wrongAnswers;
+
+                // Decrease difficulty if not in random mode, down to a minimum of 1
+                if (!isRandomDifficulty) {
+                    currentDifficulty = Math.max(1, currentProblemDifficulty - 1);
+                }
+                
+                setTimeout(generateProblem, 500); // Generate a new, easier problem
+            }
+        }
+        
+        // Event listener for enter key and submit button
+        answerEl.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        submitBtn.addEventListener('click', checkAnswer);
+        
+        // Function to end the game and show modal
+        function endGame() {
+            clearInterval(timerId);
+            problemEl.textContent = 'Waktu Habis!';
+            problemArea.classList.add('hidden');
+            
+            finalScoreEl.textContent = score;
+            finalWrongEl.textContent = wrongAnswers;
+            nameInputEl.value = '';
+            modal.style.display = 'flex';
+        }
+
+        // Modal close button event listener
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        // Save score button event listener
+        saveScoreBtn.addEventListener('click', () => {
+            const playerName = nameInputEl.value.trim() || 'Pemain Tanpa Nama';
+            if (playerName) {
+                addScoreToLeaderboard(playerName, score, wrongAnswers);
+                modal.style.display = 'none';
+                resetGame();
+            }
+        });
+        
+        // Function to add score to leaderboard and sort
+        function addScoreToLeaderboard(name, score, wrong) {
+            leaderboard.push({ name, score, wrong });
+            // Sort by score first, then by wrong answers (fewer is better)
+            leaderboard.sort((a, b) => b.score - a.score || a.wrong - b.wrong);
+            if (leaderboard.length > 10) {
+                leaderboard = leaderboard.slice(0, 10);
+            }
+            localStorage.setItem('mathLeaderboard', JSON.stringify(leaderboard));
+            displayLeaderboard();
+        }
+
+        // Function to display the leaderboard
+        function displayLeaderboard() {
+            leaderboardEl.classList.remove('hidden');
+            leaderboardListEl.innerHTML = '';
+            leaderboard.forEach((entry, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `${index + 1}. <span>${entry.name}</span> - Skor: <span>${entry.score}</span>, Salah: <span>${entry.wrong}</span>`;
+                leaderboardListEl.appendChild(li);
+            });
+        }
+        
+        // Function to reset the game to initial state
+        function resetGame() {
+            currentOperator = null;
+            currentDifficulty = null;
+            currentTime = null;
+            score = 0;
+            wrongAnswers = 0;
+            isRandomDifficulty = false;
+            operatorBtns.forEach(b => b.classList.remove('active'));
+            difficultyBtns.forEach(b => b.classList.remove('active'));
+            timeBtns.forEach(b => b.classList.remove('active'));
+            randomBtn.classList.remove('active');
+            scoreEl.textContent = score;
+            wrongCountEl.textContent = wrongAnswers;
+        }
+
+        // Initial display of leaderboard
+        displayLeaderboard();
+    </script>
+
+</body>
+</html>
